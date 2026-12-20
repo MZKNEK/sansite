@@ -405,6 +405,9 @@
     reader.onload = e => {
       if (destroyed || read !== imageReads) return;
       image = e.target.result;
+      // Top is no longer the figure cut out of this picture, so it goes back
+      // over Scalp, as the preview shows it
+      bgAutoLayer = false;
       curzoom = 1;
     };
     reader.readAsDataURL(imageFile);
@@ -429,6 +432,7 @@
   function onPick(url) {
     imageReads++;
     image = url;
+    bgAutoLayer = false;
     fileName = '';
     isLocalFile = false;
     curzoom = 1;
