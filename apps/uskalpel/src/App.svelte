@@ -22,7 +22,7 @@
   // the pictures of the bot's cards, which the site mirrors from its repository (inc/pw.php)
   const pw = '/pw';
 
-  let borders = [ 'Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta', 'Jota', 'Lambda', 'Omega' ]
+  let borders = [ 'Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta', 'Jota', 'Lambda', 'Sigma', 'Omega' ]
   let deres = [ 'Bodere', 'Dandere', 'Deredere', 'Kamidere', 'Kuudere', 'Mayadere', 'Tsundere', 'Yandere', 'Raito', 'Yami', 'Yato' ]
 
   // the dere's badge, cut out of the bot's picture of it (32x34 px at 221,628), in a 22 px box
@@ -453,6 +453,8 @@
   let backBorderUri = $state("");
   let statsUri = $state("");
   let dereUri = $state("");
+  // Sigma's frame is Delta's upside down (lib/frames.js)
+  let frameRotated = $state(false);
 
   // the pictures of the frame (lib/frames.js); a style the frame does not
   // have goes back to 0
@@ -464,6 +466,7 @@
     backBorderUri = layers.backBorder;
     statsUri = layers.stats;
     dereUri = layers.dere;
+    frameRotated = layers.rotated;
   }
 
   function handleKeyDown(e) {
@@ -646,7 +649,7 @@
 
   let currentMaskUrl = $derived(`${import.meta.env.BASE_URL}masks/${selectedBorder}.webp`);
   let extraMaskUrl = $derived(`${import.meta.env.BASE_URL}masks/${selectedBorder}_top.webp`);
-  let hasExtraLayer = $derived(['Delta', 'Eta', 'Omega'].includes(selectedBorder));
+  let hasExtraLayer = $derived(['Delta', 'Sigma', 'Eta', 'Omega'].includes(selectedBorder));
   $effect.pre(() => {
     if (!hasExtraLayer)  {
       activeLayer = 'base';
@@ -795,7 +798,7 @@
         {/if}
 
           {#if backBorderUri}
-            <img src={backBorderUri} class="back" alt="BorderBack" />
+            <img src={backBorderUri} class="back" class:rotated={frameRotated} alt="BorderBack" />
           {/if}
 
           {#if editMode}
@@ -827,15 +830,15 @@
           {/if}
 
           {#if borderUri}
-            <img src={borderUri} class="border" alt="Border" />
+            <img src={borderUri} class="border" class:rotated={frameRotated} alt="Border" />
           {/if}
 
           {#if dereUri}
-            <img src={dereUri} class="dere" alt="Dere" />
+            <img src={dereUri} class="dere" class:rotated={frameRotated} alt="Dere" />
           {/if}
 
           {#if showStats && statsUri}
-            <img src={statsUri} class="stats" alt="Stats" />
+            <img src={statsUri} class="stats" class:rotated={frameRotated} alt="Stats" />
           {/if}
 
       </div>
@@ -997,6 +1000,9 @@
     height: 667px;
     pointer-events: none;
     display: block;
+  }
+  .looks img.rotated {
+    transform: rotate(180deg);
   }
 
   /* At 200% each pixel of the card is two of the screen's, kept sharp. At

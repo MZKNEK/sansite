@@ -3,11 +3,17 @@
 // the dere and the style picked. The pictures are the bot's, mirrored by the
 // site under /pw/ (inc/pw.php); variants says how many styles each frame has,
 // as { Delta: 8, ... } (/pw/variants.json).
+//
+// Sigma has no pictures of its own in the bot yet: while its folder is empty
+// the bot draws Delta's, each turned upside down (UsesSigmaFallback() in its
+// CardExtension.cs), with Sigma's own count of styles. So does this, and its
+// masks (public/masks/Sigma*.webp) are Delta's turned the same way.
 
 // the frames with styles to pick from: '0' and then each of their styles
 export function styleList(border, variants) {
   switch (border) {
     case 'Delta':
+    case 'Sigma':
     case 'Eta':
     case 'Lambda':
       return Array.from({ length: (variants[border] || 0) + 1 }, (_, i) => i.toString());
@@ -34,13 +40,17 @@ export function frameStyle(border, style, variants) {
   return { uri: style, fits: true };
 }
 
-// the addresses of the frame's pictures, '' for a part it does not have
+// the addresses of the frame's pictures, '' for a part it does not have, and
+// whether they are shown upside down
 export function frameLayers(pw, border, dere, styleUri) {
+  const rotated = border === 'Sigma';
+  const drawn = rotated ? 'Delta' : border;
   return {
-    border: borderUrl(pw, border, styleUri),
-    backBorder: backBorderUrl(pw, border, dere, styleUri),
-    stats: statsUrl(pw, border, dere, styleUri),
-    dere: dereUrl(pw, border, dere),
+    border: borderUrl(pw, drawn, styleUri),
+    backBorder: backBorderUrl(pw, drawn, dere, styleUri),
+    stats: statsUrl(pw, drawn, dere, styleUri),
+    dere: dereUrl(pw, drawn, dere),
+    rotated,
   };
 }
 
