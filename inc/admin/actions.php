@@ -89,6 +89,25 @@
                     reply(false, 'Nie ma takiego wpisu (wpisy z konfiguracji zmienia się w inc/config.php).', 404);
                 done('access', 'Usunięto ' . accountLabel($id, $logins) . ': ' . LIST_LABELS[$list] . '.');
 
+            // the magic wand's requests of made-up characters, decided by the bot (inc/wands.php)
+            case 'wand-accept':
+            case 'wand-reject':
+                $request = wandRequestId($_POST['request'] ?? '');
+                if ($request === null)
+                    reply(false, 'Nieznane zgłoszenie, odśwież stronę.', 400);
+                $accept = $action === 'wand-accept';
+                $character = $accept ? wandCharacterId($_POST['character'] ?? '') : '';
+                if ($character === null)
+                    reply(false, 'Id postaci to id istniejącej wymyślonej postaci (powyżej ' . WAND_CUSTOM_START . ') albo puste pole.', 400);
+                $reason = $accept ? '' : cutText(trim(validText($_POST['reason'] ?? '')), WAND_REASON_LENGTH);
+                $result = wandDecide($request, $accept, $user['id'], $character, $reason);
+                if (!$result[0])
+                    reply(false, $result[1], $result[2]);
+                $done = $result[1];
+                done('wand', $accept
+                    ? 'Przyjęto zgłoszenie postaci ' . wandLabel($done) . ' od ' . accountLabel((string)($done['userId'] ?? ''), $logins) . ', karta ' . ($done['cardId'] ?? '?') . ' (postać ' . ($done['cardCharacterId'] ?? '?') . ').'
+                    : 'Odrzucono zgłoszenie postaci ' . wandLabel($done) . ' od ' . accountLabel((string)($done['userId'] ?? ''), $logins) . ($reason !== '' ? ': ' . $reason : '') . '; rózga wróciła do gracza.');
+
             case 'share-revoke':
                 $token = (string)($_POST['token'] ?? '');
                 $saved = updateData('shares', function (&$shares) use ($token) {

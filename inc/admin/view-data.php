@@ -124,6 +124,8 @@
         $shares = activeShares();
         uasort($shares, function ($a, $b) { return $b['created'] <=> $a['created']; });
         $history = historyEntries(100);
+        // the magic wand's waiting requests, asked from the bot each time (inc/wands.php)
+        [$wandRequests, $wandError] = wandPending();
 
         return get_defined_vars();
     }

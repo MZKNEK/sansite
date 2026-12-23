@@ -16,6 +16,7 @@
     require __DIR__ . '/../inc/autoblock.php';
     require __DIR__ . '/../inc/meta.php';
     require __DIR__ . '/../inc/pw.php';
+    require __DIR__ . '/../inc/wands.php';
     require __DIR__ . '/../inc/admin/format.php';
     require __DIR__ . '/../inc/admin/charts.php';
     require __DIR__ . '/../inc/admin/actions.php';
@@ -194,6 +195,8 @@
 <?php require __DIR__ . '/../inc/admin/views/alerts.php'; ?>
 
 <?php require __DIR__ . '/../inc/admin/views/overview.php'; ?>
+
+<?php require __DIR__ . '/../inc/admin/views/wands.php'; ?>
 
 <?php require __DIR__ . '/../inc/admin/views/access.php'; ?>
 
